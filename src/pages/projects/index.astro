@@ -28,6 +28,7 @@ const projects = (await getCollection('projects'))
           <div class="project-card-links">
             <span class="project-card-link" aria-hidden="true">Read more →</span>
             {project.data.github && <a href={project.data.github} target="_blank" rel="noopener" class="project-card-link">GitHub ↗</a>}
+            {project.data.docs && <a href={project.data.docs} target="_blank" rel="noopener" class="project-card-link">Docs ↗</a>}
           </div>
         </div>
       ))}
