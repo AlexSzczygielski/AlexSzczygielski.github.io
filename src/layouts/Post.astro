@@ -6,6 +6,8 @@ interface Props {
   description: string;
   tags: string[];
   date?: Date;
+  github?: string;
+  demo?: string;
   backLabel?: string;
   backHref?: string;
 }
@@ -15,6 +17,8 @@ const {
   description,
   tags,
   date,
+  github,
+  demo,
   backLabel = 'Journal',
   backHref = '/posts/',
 } = Astro.props;
@@ -36,6 +40,12 @@ const formatted = date?.toLocaleDateString('en-GB', { day: 'numeric', month: 'lo
               </div>
             )}
           </div>
+          {(github || demo) && (
+            <div class="post-meta post-links">
+              {github && <a href={github} target="_blank" rel="noopener">GitHub ↗</a>}
+              {demo && <a href={demo} target="_blank" rel="noopener">Demo ↗</a>}
+            </div>
+          )}
           <p class="post-description">{description}</p>
           <hr />
         </header>

@@ -12,9 +12,9 @@ const projects = (await getCollection('projects'))
 
     <div class="project-grid">
       {projects.map(project => (
-        <a href={`/projects/${project.id}/`} class="project-card">
+        <div class="project-card">
           <div class="project-card-top">
-            <span class="project-card-title">{project.data.title}</span>
+            <a href={`/projects/${project.id}/`} class="project-card-title">{project.data.title}</a>
             <span class={`status status-${project.data.status.replace(' ', '-')}`}>
               {project.data.status}
             </span>
@@ -26,10 +26,10 @@ const projects = (await getCollection('projects'))
             </div>
           )}
           <div class="project-card-links">
-            <span class="project-card-link">Read more →</span>
-            {project.data.github && <span class="project-card-link">GitHub ↗</span>}
+            <span class="project-card-link" aria-hidden="true">Read more →</span>
+            {project.data.github && <a href={project.data.github} target="_blank" rel="noopener" class="project-card-link">GitHub ↗</a>}
           </div>
-        </a>
+        </div>
       ))}
     </div>
   </div>
