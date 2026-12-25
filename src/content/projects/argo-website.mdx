@@ -1,0 +1,121 @@
+---
+title: "Argo Website"
+description: "Live website and custom CMS for a university regatta club. Plain PHP and MySQL, deployed through a VPN with GitHub Actions."
+tags: ["php", "mysql", "github-actions", "ci-cd", "cms"]
+status: "complete"
+github: "https://github.com/AlexSzczygielski/argo_website"
+demo: "https://argo.agh.edu.pl"
+weight: 3
+---
+
+import SyncFlow from '../../components/TLSFlow.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import ConstraintCards from '../../components/ConstraintCards.astro';
+import PostWorkflow from '../../components/PostWorkflow.astro';
+import FileOwnership from '../../components/FileOwnership.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import landingPage from '../../assets/argo-landing-page.jpg';
+
+export const syncFlows = [
+  {
+    label: 'Code: repository to server',
+    steps: [
+      { num: '1', name: 'main',           sub: 'merged change',    edge: null },
+      { num: '2', name: 'GitHub Actions', sub: 'starts the job',   edge: 'push' },
+      { num: '3', name: 'VPN',            sub: 'into the network', edge: 'connect' },
+      { num: '4', name: 'Web server',     sub: 'site updated',     edge: 'rsync' },
+    ],
+  },
+  {
+    label: 'Content: server to repository',
+    steps: [
+      { num: '1', name: 'CMS',            sub: 'posts, photos',    edge: null },
+      { num: '2', name: 'GitHub Actions', sub: 'every week',       edge: 'VPN' },
+      { num: '3', name: 'Pull request',   sub: 'reviewed by hand', edge: 'open' },
+      { num: '4', name: 'main',           sub: 'content in git',   edge: 'merge' },
+    ],
+  },
+];
+
+export const features = [
+  { icon: '✍️', name: 'Post editor',   desc: 'Rich text, with a preview in the real page layout' },
+  { icon: '✅', name: 'Approval',      desc: 'Nothing goes public before an admin accepts it' },
+  { icon: '🖼️', name: 'Photo gallery', desc: 'Uploads scaled down to 1920 px and saved as JPEG' },
+  { icon: '⛵', name: 'Race results',  desc: 'Results table loaded from Upwind24 into a post' },
+  { icon: '📋', name: 'Activity log',  desc: 'Who did what in the panel, without IP addresses' },
+  { icon: '🚀', name: 'Deployment',    desc: 'Automatic on every merge, through a VPN' },
+];
+
+export const constraints = [
+  {
+    icon: '🔒',
+    title: 'Closed network',
+    problem: 'Site files and the database can only be updated from inside the university network.',
+    solution: 'Every automated job opens a VPN connection first, then does its work.',
+  },
+  {
+    icon: '⚡',
+    title: 'Straight to production',
+    problem: 'Every push to main updates the live site, so a typo would be public right away.',
+    solution: 'A syntax check runs on every PHP file. It catches typos, not logic errors.',
+  },
+  {
+    icon: '🗃️',
+    title: 'Backups in git',
+    problem: 'The weekly database copy lands in a repository, where personal data does not belong.',
+    solution: 'User accounts and the activity log are left out on purpose.',
+  },
+];
+
+**Argo Website** is the public site of SKR Argo AGH, the AGH University regatta club, together with a custom CMS that club members use to publish posts. The site is open to everyone, but the server behind it sits inside the university network, where updates can only get in through a VPN. Writing the site was one part of the work - getting changes safely in and out of that network was the other. `Here's how both sides fit together!`
+
+## What does it do?
+
+The public side is a club website with a blog, and this is the first thing a visitor sees:
+
+<Screenshot
+  src={landingPage}
+  alt="Landing page of the Argo regatta club website: club name and motto over a photo of the sea at dusk, with buttons for joining, cooperation and latest events"
+  caption="The landing page (cropped)."
+/>
+
+Behind it sits a panel for members, written in plain PHP with a MySQL database:
+
+<ServiceGrid services={features} />
+
+## Why build a CMS?
+
+> CMS (content management system) - the part of a website that lets people write and publish content without touching the code.
+
+At first every blog post was a PHP file written by hand. It works when the person writing the post also knows the code, but that's not how a student club operates. Members needed a way to publish on their own, and the club needed a way to check a post before it goes public.
+
+<PostWorkflow />
+
+The less obvious part was what happens after a post is submitted. If the author could still edit it, the admin might approve something different than what was reviewed. That's why it becomes **read only for its author** - one more click to change it, but the state of a post never changes as a side effect of saving.
+
+## How to deploy into a closed network?
+
+Members add posts and photos **on the server**, so the repository is not the only place where the site changes. Giving the CMS access to git would solve it, but then a public facing application could write to the repository. Instead, code goes in after every merge, and a weekly job brings the content back as a pull request:
+
+<SyncFlow flows={syncFlows} />
+
+### Who owns which files?
+
+Two way traffic creates a trap. The deploy makes the server look exactly like the repository, which includes deleting files that the repository doesn't have. A photo uploaded an hour before a deploy is exactly that kind of file. The way out was to **split the ownership**:
+
+<FileOwnership />
+
+## Constraints that shaped the design
+
+Most of the decisions come from where the site lives, not from the code itself:
+
+<ConstraintCards constraints={constraints} />
+
+## What came next?
+
+There is no wider set of automated tests behind the syntax check, and changes to the database structure were made by hand. With only a few tables it's manageable, but both of these shaped the next project. [Argo CMS API](/projects/argo-cms-api/) is a rewrite of the CMS in Java and Spring Boot, still in progress. The PHP site stays in production.
+
+## Links
+
+- [argo.agh.edu.pl](https://argo.agh.edu.pl) - the live site (in Polish)
+- [argo_website](https://github.com/AlexSzczygielski/argo_website) - source code

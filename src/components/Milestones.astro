@@ -1,0 +1,48 @@
+---
+interface Milestone {
+  name: string;
+  items: string[];
+  state: 'built' | 'in progress' | 'ahead';
+}
+interface Props {
+  milestones: Milestone[];
+}
+const { milestones } = Astro.props;
+const label = { built: '✓ built', 'in progress': '● in progress', ahead: 'up next' };
+---
+<figure class="ms">
+  <div class="ms-grid">
+    {milestones.map(m => (
+      <div class:list={['ms-card', `ms-${m.state.replace(' ', '-')}`]}>
+        <span class="ms-state">{label[m.state]}</span>
+        <span class="ms-name">{m.name}</span>
+        <ul>{m.items.map(i => <li>{i}</li>)}</ul>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .ms { margin: 1.5rem 0; }
+  .ms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .ms-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0.85rem 1rem;
+    background: var(--bg-card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .ms-built { border-color: var(--status-on); }
+  .ms-in-progress { border-color: var(--accent); }
+  .ms-ahead { border-style: dashed; }
+  .ms-state { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .ms-built .ms-state { color: var(--status-on); }
+  .ms-in-progress .ms-state { color: var(--accent); }
+  .ms-name { font-family: var(--font-sans); font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .ms-card ul { margin: 0; padding: 0; list-style: none; }
+  .ms-card li { margin: 0; font-family: var(--font-mono); font-size: 11px; line-height: 1.7; color: var(--muted); }
+  .ms-card li::before { content: '· '; color: var(--line); }
+  @media (max-width: 640px) { .ms-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,109 @@
+---
+---
+<figure class="pk">
+  <svg class="pk-wide" viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="Another feature can call PostService, which is public. A direct call to PostRepository, which is package-private, does not compile.">
+    <rect class="pk-cluster" x="365" y="14" width="262" height="222" rx="10"/>
+    <text class="pk-lbl" x="377" y="32">package post</text>
+
+    <line class="pk-line" x1="496" y1="88"  x2="496" y2="106"/>
+    <line class="pk-line" x1="496" y1="150" x2="496" y2="172"/>
+
+    <line class="pk-ok" x1="172" y1="128" x2="402" y2="128"/>
+    <polygon class="pk-ok-head" points="402,122 412,128 402,134"/>
+    <text class="pk-ok-text" x="270" y="118">allowed</text>
+
+    <polyline class="pk-no" points="92,150 92,194 402,194"/>
+    <polygon class="pk-no-head" points="402,188 412,194 402,200"/>
+    <text class="pk-no-text" x="232" y="184">✕ does not compile</text>
+
+    <rect class="pk-rect" x="12" y="106" width="160" height="44" rx="8"/>
+    <text class="pk-name" x="92" y="124">Another feature</text>
+    <text class="pk-sub"  x="92" y="140">different package</text>
+
+    <rect class="pk-rect" x="412" y="44" width="168" height="44" rx="8"/>
+    <text class="pk-name" x="496" y="62">PostController</text>
+    <text class="pk-sub"  x="496" y="78">package-private</text>
+
+    <rect class="pk-rect-hi" x="412" y="106" width="168" height="44" rx="8"/>
+    <text class="pk-name" x="496" y="124">PostService</text>
+    <text class="pk-sub"  x="496" y="140">public</text>
+
+    <rect class="pk-rect" x="412" y="172" width="168" height="44" rx="8"/>
+    <text class="pk-name" x="496" y="190">PostRepository</text>
+    <text class="pk-sub"  x="496" y="206">package-private</text>
+  </svg>
+
+  <!-- Narrow screens: same diagram, stacked -->
+  <svg class="pk-narrow" viewBox="0 0 320 304" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="Another feature can call PostService, which is public. A direct call to PostRepository, which is package-private, does not compile.">
+    <rect class="pk-cluster" x="4" y="122" width="312" height="176" rx="10"/>
+    <text class="pk-lbl" x="112" y="140">package post</text>
+
+    <line class="pk-line" x1="82"  y1="198" x2="82"  y2="240"/>
+    <line class="pk-line" x1="148" y1="176" x2="172" y2="176"/>
+
+    <line class="pk-ok" x1="100" y1="48" x2="100" y2="144"/>
+    <polygon class="pk-ok-head" points="94,144 100,154 106,144"/>
+    <text class="pk-ok-text" x="66" y="92">allowed</text>
+
+    <line class="pk-no" x1="220" y1="48" x2="220" y2="144"/>
+    <polygon class="pk-no-head" points="214,144 220,154 226,144"/>
+    <text class="pk-no-text" x="272" y="86">✕ does not</text>
+    <text class="pk-no-text" x="272" y="100">compile</text>
+
+    <rect class="pk-rect" x="70" y="4" width="180" height="44" rx="8"/>
+    <text class="pk-name" x="160" y="22">Another feature</text>
+    <text class="pk-sub"  x="160" y="38">different package</text>
+
+    <rect class="pk-rect-hi" x="16" y="154" width="132" height="44" rx="8"/>
+    <text class="pk-name" x="82" y="172">PostService</text>
+    <text class="pk-sub"  x="82" y="188">public</text>
+
+    <rect class="pk-rect" x="172" y="154" width="132" height="44" rx="8"/>
+    <text class="pk-name" x="238" y="172">PostRepository</text>
+    <text class="pk-sub"  x="238" y="188">package-private</text>
+
+    <rect class="pk-rect" x="16" y="240" width="132" height="44" rx="8"/>
+    <text class="pk-name" x="82" y="258">PostController</text>
+    <text class="pk-sub"  x="82" y="274">package-private</text>
+  </svg>
+  <figcaption class="pk-caption">The service is the only way into a feature.</figcaption>
+</figure>
+
+<style>
+  .pk {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    padding: 1.25rem 1rem 1rem;
+  }
+  .pk svg { width: 100%; height: auto; }
+  .pk-wide { display: block; }
+  .pk-narrow { display: none; }
+  @media (max-width: 600px) {
+    .pk-wide { display: none; }
+    .pk-narrow { display: block; }
+  }
+  .pk-line { stroke: var(--line); stroke-width: 1.5; }
+  .pk-cluster { fill: none; stroke: var(--line); stroke-dasharray: 5 3; stroke-width: 1.5; }
+  .pk-lbl { fill: var(--muted); font-size: 11px; font-family: var(--font-mono); }
+  .pk-rect { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  .pk-rect-hi { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .pk-name { fill: var(--text); font-size: 13px; font-weight: 600; font-family: var(--font-sans); text-anchor: middle; }
+  .pk-sub { fill: var(--muted); font-size: 11px; font-family: var(--font-mono); text-anchor: middle; }
+  .pk-ok { stroke: var(--status-on); stroke-width: 1.5; }
+  .pk-ok-head { fill: var(--status-on); }
+  .pk-ok-text { fill: var(--status-on); font-size: 11px; font-family: var(--font-mono); text-anchor: middle; }
+  .pk-no { fill: none; stroke: #ef4444; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .pk-no-head { fill: #ef4444; }
+  .pk-no-text { fill: #ef4444; font-size: 11px; font-family: var(--font-mono); text-anchor: middle; }
+  .pk-caption {
+    margin: 0.85rem 0.25rem 0 !important;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+</style>

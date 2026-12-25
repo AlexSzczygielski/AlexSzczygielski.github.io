@@ -1,0 +1,73 @@
+---
+---
+<figure class="fo">
+  <div class="fo-grid">
+    <div class="fo-side fo-repo">
+      <span class="fo-tag">REPOSITORY</span>
+      <span class="fo-name">Owns the code</span>
+      <ul>
+        <li>PHP pages and the CMS</li>
+        <li>styles and scripts</li>
+        <li>logos and fixed images</li>
+      </ul>
+      <span class="fo-note">deploy → overwrites the server</span>
+    </div>
+    <div class="fo-side fo-server">
+      <span class="fo-tag">SERVER</span>
+      <span class="fo-name">Owns the content</span>
+      <ul>
+        <li>uploaded photos</li>
+        <li>posts in the database</li>
+        <li>cache files</li>
+      </ul>
+      <span class="fo-note">deploy → never touches it</span>
+    </div>
+  </div>
+  <figcaption class="fo-caption">Everything has exactly one owner, so the two directions can't overwrite each other.</figcaption>
+</figure>
+
+<style>
+  .fo {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .fo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .fo-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0.8rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    border-radius: var(--radius);
+  }
+  .fo-repo { border-top-color: #3b82f6; }
+  .fo-server { border-top-color: #22c55e; }
+  .fo-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
+  .fo-repo .fo-tag { color: #3b82f6; }
+  .fo-server .fo-tag { color: #22c55e; }
+  .fo-name { font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--text); }
+  .fo-side ul { margin: 0; padding: 0; list-style: none; }
+  .fo-side li { margin: 0; font-family: var(--font-mono); font-size: 11px; line-height: 1.7; color: var(--muted); }
+  .fo-side li::before { content: '· '; color: var(--line); }
+  .fo-note {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .fo-caption {
+    margin: 1rem 0.25rem 0 !important;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 500px) { .fo-grid { grid-template-columns: 1fr; } }
+</style>

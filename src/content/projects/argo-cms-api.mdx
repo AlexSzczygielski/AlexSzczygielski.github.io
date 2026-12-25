@@ -1,0 +1,182 @@
+---
+title: "Argo CMS API"
+description: "Spring Boot rewrite of a custom PHP CMS that runs a university regatta club's website. Java 25, PostgreSQL, Flyway, tested on a real database."
+tags: ["java", "spring-boot", "postgresql", "docker", "testing", "rest-api"]
+status: "in progress"
+github: "https://github.com/AlexSzczygielski/argo-cms-api"
+docs: "https://github.com/AlexSzczygielski/argo-cms-api/tree/main/docs/adr"
+weight: 2
+---
+
+import StepFlow from '../../components/TLSFlow.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import ConstraintCards from '../../components/ConstraintCards.astro';
+import PackageDiagram from '../../components/PackageDiagram.astro';
+import Milestones from '../../components/Milestones.astro';
+
+export const requestFlow = [
+  {
+    label: 'GET /api/posts',
+    steps: [
+      { num: '1', name: 'Client',         sub: 'page + size',      edge: null },
+      { num: '2', name: 'PostController', sub: 'handles HTTP',     edge: 'HTTP' },
+      { num: '3', name: 'PostService',    sub: 'entity to DTO',    edge: 'call' },
+      { num: '4', name: 'PostRepository', sub: 'published only',   edge: 'call' },
+      { num: '5', name: 'PostgreSQL',     sub: 'schema by Flyway', edge: 'SQL' },
+    ],
+  },
+];
+
+export const workFlow = [
+  {
+    label: 'How a change gets in',
+    steps: [
+      { num: '1', name: 'Issue',        sub: 'what and why',     edge: null },
+      { num: '2', name: 'Branch',       sub: 'one per issue',    edge: 'start' },
+      { num: '3', name: 'Pull request', sub: 'code + tests',     edge: 'open' },
+      { num: '4', name: 'CI',           sub: 'build and format', edge: 'check' },
+      { num: '✓', name: 'main',         sub: 'squash merge',     edge: 'merge', hi: true },
+    ],
+  },
+];
+
+export const tests = [
+  { icon: '🗄️', name: 'Repository', desc: 'Filtering, order and paging, on a real PostgreSQL' },
+  { icon: '⚙️', name: 'Service',    desc: 'Mapping logic alone, with the repository mocked' },
+  { icon: '🌐', name: 'Controller', desc: 'Status codes, response body and paging parameters' },
+  { icon: '📄', name: 'JSON',       desc: 'Response compared with a saved example file' },
+  { icon: '🔁', name: 'Full request', desc: 'Whole app over HTTP: a draft goes in, only the published post comes out' },
+  { icon: '🐘', name: 'Database version', desc: 'Fails if tests and local development use different PostgreSQL images' },
+];
+
+export const guards = [
+  {
+    icon: '🧪',
+    title: 'Sample data',
+    problem: 'The local sample file empties the tables first. It must never reach production.',
+    solution: 'Only the local run command can see it. The build fails if it ends up in the jar.',
+  },
+  {
+    icon: '🎨',
+    title: 'Code style',
+    problem: 'Formatting drifts over time and creates noise in every review.',
+    solution: 'Spotless with google-java-format. Unformatted code fails the build.',
+  },
+  {
+    icon: '📝',
+    title: 'Lost reasoning',
+    problem: 'In the PHP project it was hard to tell later if a choice was deliberate or accidental.',
+    solution: 'Architecture Decision Records - one short file per decision, nine so far.',
+  },
+];
+
+export const milestones = [
+  { name: 'Project setup', state: 'built',       items: ['CI and formatting', 'decision records'] },
+  { name: 'Public read API', state: 'in progress', items: ['list of posts - done', 'single post', 'error format'] },
+  { name: 'API docs', state: 'ahead',            items: ['OpenAPI', 'Swagger UI'] },
+  { name: 'Login and workflow', state: 'ahead',  items: ['JWT login, roles', 'draft → published'] },
+  { name: 'Gallery', state: 'ahead',             items: ['uploads', 'cover images'] },
+  { name: 'Activity log', state: 'ahead',        items: ['who did what', 'admin only'] },
+];
+
+**Argo CMS API** is a REST API for a content management system, written in Java and Spring Boot. It didn't start from a blank page - it is a rewrite of [argo_website](https://github.com/AlexSzczygielski/argo_website), a custom PHP CMS built for SKR Argo AGH, the AGH University regatta club. The PHP version is live and club members publish through it. The Java version is still under development, so this page keeps apart what already works and what is still being built. `Here's why a working system gets written a second time!`
+
+## Why rewrite something that works?
+
+> CMS (content management system) - the part of a website that lets people write and publish content without touching the code.
+
+The PHP site does its job: members write posts in a rich text editor, an admin approves them, and approved posts show up on the club's blog. It is plain PHP and MySQL, with no framework underneath, so things like login, image uploads and the approval process were all put together by hand.
+
+Building it that way was a good lesson in **what a backend actually has to do**. The rewrite is about the next question - how the same problems, security included, are solved with an established framework and automated tests. Java and Spring Boot were picked as the stack to go deeper into, and a CMS that is already familiar leaves more room to focus on the engineering.
+
+The rewrite **does not replace the live site**. It is a separate, backend only project, which takes away the most limiting requirement - there is no old database to stay compatible with and no data to migrate. Every design choice can be made again, this time knowing how the first one turned out.
+
+The table below shows the main differences. Everything in it is already built, except for the last row:
+
+| | PHP version | Java version |
+|---|---|---|
+| Schema changes | `ALTER` statements run by hand | versioned Flyway migrations |
+| Post author | free text field | foreign key to `users` |
+| Dev database | on the university network, behind a VPN | PostgreSQL in Docker, started with the app |
+| Design choices | spread across READMEs and commit messages | one decision record per choice |
+| Post workflow | status rules in several PHP files | one place in the code (in progress) |
+
+## What already works?
+
+The first working endpoint is `GET /api/posts` - the list of published posts, newest first, split into pages. One endpoint doesn't sound like much, but it needs every layer of the application to exist. This is the path a single request takes:
+
+<StepFlow flows={requestFlow} />
+
+And this is what comes back (`with made up data`):
+
+```json
+{
+  "content": [
+    {
+      "id": 7,
+      "title": "Some title",
+      "summary": "Some summary",
+      "publishedAt": "2026-01-01T10:00:00Z"
+    }
+  ],
+  "page": { "size": 20, "number": 0, "totalElements": 1, "totalPages": 1 }
+}
+```
+
+The API never returns the database entity itself, only these four fields. A new column in the database won't show up in the public response by accident.
+
+## Decisions behind it
+
+### Why test on a real PostgreSQL?
+
+The usual shortcut is H2, an in-memory database that starts fast and doesn't need Docker. The problem is that **H2 is not PostgreSQL** - it has its own SQL dialect, so a passing test wouldn't prove much. The choice was **Testcontainers**, which starts a throwaway PostgreSQL for the test run. It costs a few seconds, but the tests check the real thing.
+
+Each kind of test answers a different question:
+
+<ServiceGrid services={tests} />
+
+### Who owns the schema?
+
+Hibernate can create tables by itself, based on Java classes. It is convenient, but it guesses: a renamed field becomes a new empty column, and nothing records what has changed.
+
+Here **Flyway owns the schema**. Every change is a numbered SQL file in git, and Hibernate is only allowed to check it (`ddl-auto: validate`). The database can also guard its own rules - this (shortened) part of the first migration makes a published post without a publish date impossible:
+
+```sql
+CREATE TABLE posts
+(
+    -- ...
+    status       VARCHAR(20) NOT NULL,
+    published_at TIMESTAMP WITH TIME ZONE,
+    -- ...
+    CHECK (status <> 'PUBLISHED' OR published_at IS NOT NULL)
+);
+```
+
+### Why group packages by feature?
+
+Most tutorials split the code by layer: `controller/`, `service/`, `repository/`. One feature ends up scattered, and every class has to be `public`. Grouping by feature keeps everything about posts in one package, and lets the **compiler guard the borders**:
+
+<PackageDiagram />
+
+### What shouldn't depend on memory?
+
+Some rules are easy to agree on and just as easy to forget a month later. These three are handled by the project itself:
+
+<ConstraintCards constraints={guards} />
+
+## How is the work organised?
+
+The repository is meant to show the process, not only the final code. Every change takes the same path, even with only one person on the project:
+
+<StepFlow flows={workFlow} />
+
+## Still in progress
+
+The current milestone is the public, read only part of the API. Writing comes later, and it is the bigger half of the CMS. The PHP version already does all of this, so the behaviour is known - the work is in designing it properly.
+
+<Milestones milestones={milestones} />
+
+## Repos
+
+- [argo-cms-api](https://github.com/AlexSzczygielski/argo-cms-api) - the Java version, with [decision records](https://github.com/AlexSzczygielski/argo-cms-api/tree/main/docs/adr)
+- [argo_website](https://github.com/AlexSzczygielski/argo_website) - the original PHP site

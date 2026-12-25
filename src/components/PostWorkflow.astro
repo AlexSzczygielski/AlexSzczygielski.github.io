@@ -1,0 +1,115 @@
+---
+---
+<figure class="pw">
+  <div class="pw-row">
+    <div class="pw-state">
+      <span class="pw-name">Draft</span>
+      <span class="pw-sub">author can edit</span>
+    </div>
+    <div class="pw-arrow"><span>author submits</span></div>
+    <div class="pw-state">
+      <span class="pw-name">Pending</span>
+      <span class="pw-sub">read only for author</span>
+    </div>
+    <div class="pw-arrow"><span>admin approves</span></div>
+    <div class="pw-state pw-hi">
+      <span class="pw-name">Published</span>
+      <span class="pw-sub">visible on the blog</span>
+    </div>
+  </div>
+  <div class="pw-back"><span>← back to draft, from either state</span></div>
+  <figcaption class="pw-caption">For the author, the only way to change a submitted post is to take it back to a draft.</figcaption>
+</figure>
+
+<style>
+  .pw {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    padding: 1.5rem 1.25rem 1rem;
+  }
+  .pw-row { display: flex; align-items: center; }
+  .pw-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 158px;
+    padding: 0.6rem 0.5rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .pw-hi { border: 2px solid var(--status-on); }
+  .pw-name { font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--text); }
+  .pw-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .pw-arrow {
+    position: relative;
+    flex: 1;
+    height: 1.5px;
+    background: var(--line);
+  }
+  .pw-arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -4px;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--line);
+  }
+  .pw-arrow span {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--accent);
+  }
+  .pw-back {
+    margin: 0 79px;
+    height: 30px;
+    border: 1.5px dashed var(--line);
+    border-top: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .pw-back span {
+    transform: translateY(50%);
+    padding: 0 0.6rem;
+    background: var(--bg-card);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .pw-caption {
+    margin: 1.25rem 0.25rem 0 !important;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 640px) {
+    .pw-row { flex-direction: column; }
+    .pw-state { flex: none; width: 200px; }
+    .pw-arrow { flex: none; width: 1.5px; height: 40px; }
+    .pw-arrow::after {
+      top: auto;
+      right: -4px;
+      bottom: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 7px solid var(--line);
+      border-bottom: none;
+    }
+    .pw-arrow span { left: 14px; bottom: 12px; transform: none; width: max-content; }
+    .pw-back { margin: 0.75rem 0 0; height: auto; border: none; }
+    .pw-back span { transform: none; }
+  }
+</style>
