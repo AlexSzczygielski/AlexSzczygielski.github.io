@@ -1,4 +1,4 @@
-/* ── Tokens — dark primary ── */
+/* ── Tokens - dark primary ── */
 :root {
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
@@ -1128,7 +1128,7 @@ div.project-card a.project-card-link { position: relative; z-index: 1; }
   .nav-links li:last-child a { border-bottom: none; }
 }
 
-/* ── Tablet — terminal reflows instead of disappearing ── */
+/* ── Tablet - terminal reflows instead of disappearing ── */
 @media (max-width: 64rem) {
   .hero-inner {
     grid-template-columns: 1fr;

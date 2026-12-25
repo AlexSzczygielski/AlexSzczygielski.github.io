@@ -1,6 +1,6 @@
 ---
 title: "Casa Mia Network"
-description: "Self-hosted homelab behind CGNAT — real TLS, no open ports, Proxmox + Docker + Tailscale."
+description: "Self-hosted homelab behind CGNAT - real TLS, no open ports, Proxmox + Docker + Tailscale."
 tags: ["docker", "linux", "devops", "self-hosted", "networking"]
 status: "in progress"
 github: "https://github.com/AlexSzczygielski/casa-mia-net-infrastructure"
@@ -51,14 +51,14 @@ export const constraints = [
   {
     icon: '🚧',
     title: 'CGNAT / DS-Lite',
-    problem: 'No inbound connections from the internet — port forwarding isn\'t possible at all.',
-    solution: 'Tailscale for remote access. DNS-01 challenge for cert issuance — fully outbound-only.',
+    problem: 'No inbound connections from the internet - port forwarding isn\'t possible at all.',
+    solution: 'Tailscale for remote access. DNS-01 challenge for cert issuance - fully outbound-only.',
   },
   {
     icon: '📡',
     title: 'No DHCP DNS push',
     problem: 'ISP router doesn\'t expose a field to hand out a custom DNS server to the whole network.',
-    solution: 'Per-device DNS config pointing to Pi-hole. Devices without it just can\'t resolve internal hostnames — expected.',
+    solution: 'Per-device DNS config pointing to Pi-hole. Devices without it just can\'t resolve internal hostnames - expected.',
   },
   {
     icon: '🏘️',
@@ -85,7 +85,7 @@ Hardware required to run a homelab can be split into a few categories, each of w
 
 ### Compute hardware
 
-> "Compute" - the processing resources that actually run workloads — CPU, RAM, and the hypervisor/OS layer that executes VMs and containers.
+> "Compute" - the processing resources that actually run workloads - CPU, RAM, and the hypervisor/OS layer that executes VMs and containers.
 
 Self-hosting means freedom in one's hardware choice. We can run everything - from a single compute node to a cluster of machines, each serving a specific purpose. In my case I decided to start out with a **single node** due to the following reasons:
 - lower energy consumption comparing to the cluster setup - this device is meant to be run 24/7,
@@ -136,13 +136,13 @@ Acer on the other hand is my only machine that runs Windows, if I ever need to u
 
 ## Network topology
 
-The whole lab lives on the home LAN — a single `192.168.0.0/24` subnet managed by the ISP-issued router. No separate network hardware yet, no VLANs, no segmentation — just the machines, addressed and wired together.
+The whole lab lives on the home LAN - a single `192.168.0.0/24` subnet managed by the ISP-issued router. No separate network hardware yet, no VLANs, no segmentation - just the machines, addressed and wired together.
 
 <NetworkDiagram />
 
-Everything sits on a single `192.168.0.0/24` subnet. The ISP-issued router handles DHCP and acts as the default gateway — not by choice, but because it doesn't support bridge mode and I'm not the only one using this network. Rather than configure static IPs on each host, I use **DHCP reservations** — each machine always gets the same address, but the router is the single source of truth for address assignments. Simpler to manage, and doesn't require touching each machine if something changes.
+Everything sits on a single `192.168.0.0/24` subnet. The ISP-issued router handles DHCP and acts as the default gateway - not by choice, but because it doesn't support bridge mode and I'm not the only one using this network. Rather than configure static IPs on each host, I use **DHCP reservations** - each machine always gets the same address, but the router is the single source of truth for address assignments. Simpler to manage, and doesn't require touching each machine if something changes.
 
-There are no VLANs yet — the current router simply doesn't support them, and it can't be replaced outright because it also acts as a modem for the coaxial cable connection. The plan is to introduce a second router behind it in a **double NAT** configuration, running pfSense or OPNsense, which would unlock proper network segmentation. The ideal end state is a setup with dedicated VLANs — isolated networks for IoT devices, a trusted client segment, a server/lab segment, and a separate management VLAN for accessing infrastructure interfaces — enforced at the switch level with a managed switch doing the VLAN tagging. For now, Docker's internal networking handles service isolation at the software layer where it's actually needed.
+There are no VLANs yet - the current router simply doesn't support them, and it can't be replaced outright because it also acts as a modem for the coaxial cable connection. The plan is to introduce a second router behind it in a **double NAT** configuration, running pfSense or OPNsense, which would unlock proper network segmentation. The ideal end state is a setup with dedicated VLANs - isolated networks for IoT devices, a trusted client segment, a server/lab segment, and a separate management VLAN for accessing infrastructure interfaces - enforced at the switch level with a managed switch doing the VLAN tagging. For now, Docker's internal networking handles service isolation at the software layer where it's actually needed.
 
 <VlanDiagram />
 
@@ -237,9 +237,9 @@ The plain domain isn't broken away from home - it's resolving exactly as configu
 
 <ServiceGrid services={services} />
 
-All services deploy from one root `docker compose up -d` via Compose's `include:` directive. Persistent data lives under `/opt/docker-data/<service>` — one path to back up everything.
+All services deploy from one root `docker compose up -d` via Compose's `include:` directive. Persistent data lives under `/opt/docker-data/<service>` - one path to back up everything.
 
 ## Repos
 
-- [casa-mia-net-infrastructure](https://github.com/AlexSzczygielski/casa-mia-net-infrastructure) — Docker Compose services, Caddy, Pi-hole config, [online docs](https://alexszczygielski.github.io/casa-mia-net-infrastructure/)
-- [casa-mia-network](https://github.com/AlexSzczygielski/casa-mia-network) — topology, IP allocation, node config
+- [casa-mia-net-infrastructure](https://github.com/AlexSzczygielski/casa-mia-net-infrastructure) - Docker Compose services, Caddy, Pi-hole config, [online docs](https://alexszczygielski.github.io/casa-mia-net-infrastructure/)
+- [casa-mia-network](https://github.com/AlexSzczygielski/casa-mia-network) - topology, IP allocation, node config
