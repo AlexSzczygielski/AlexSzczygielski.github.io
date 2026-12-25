@@ -1,0 +1,250 @@
+---
+---
+<figure class="vd">
+
+  <div class="vd-infra">
+    <div class="vd-node">
+      <span class="vd-node-name">pfSense / OPNsense</span>
+      <span class="vd-node-sub">firewall · router</span>
+    </div>
+    <div class="vd-wire"></div>
+    <div class="vd-node">
+      <span class="vd-node-name">Managed Switch</span>
+      <span class="vd-node-sub">VLAN tagging · trunk ports</span>
+    </div>
+    <div class="vd-wire"></div>
+  </div>
+
+  <div class="vd-bus"></div>
+
+  <div class="vd-vlans">
+
+    <div class="vd-vlan vd-mgmt">
+      <div class="vd-stub"></div>
+      <div class="vd-vlan-inner">
+        <span class="vd-vlan-tag">MGMT</span>
+        <span class="vd-vlan-name">Management</span>
+        <ul class="vd-devices">
+          <li>Proxmox VE</li>
+          <li>Switch interface</li>
+        </ul>
+        <span class="vd-note">Admin access only</span>
+      </div>
+    </div>
+
+    <div class="vd-vlan vd-lab">
+      <div class="vd-stub"></div>
+      <div class="vd-vlan-inner">
+        <span class="vd-vlan-tag">LAB</span>
+        <span class="vd-vlan-name">Lab / Server</span>
+        <ul class="vd-devices">
+          <li>Docker VM</li>
+          <li>All services</li>
+        </ul>
+        <span class="vd-note">Internal traffic only</span>
+      </div>
+    </div>
+
+    <div class="vd-vlan vd-trusted">
+      <div class="vd-stub"></div>
+      <div class="vd-vlan-inner">
+        <span class="vd-vlan-tag">TRUST</span>
+        <span class="vd-vlan-name">Trusted</span>
+        <ul class="vd-devices">
+          <li>Laptop</li>
+          <li>Personal devices</li>
+        </ul>
+        <span class="vd-note">Can reach Lab VLAN</span>
+      </div>
+    </div>
+
+    <div class="vd-vlan vd-iot">
+      <div class="vd-stub"></div>
+      <div class="vd-vlan-inner">
+        <span class="vd-vlan-tag">IOT</span>
+        <span class="vd-vlan-name">IoT</span>
+        <ul class="vd-devices">
+          <li>Smart home devices</li>
+          <li>Cameras</li>
+        </ul>
+        <span class="vd-note">No LAN access</span>
+      </div>
+    </div>
+
+  </div>
+
+  <figcaption class="vd-caption">Planned network segmentation.</figcaption>
+</figure>
+
+<style>
+  .vd {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    padding: 1.5rem 1rem 1rem;
+  }
+
+  /* ── Infrastructure tier ───────────────────────── */
+
+  .vd-infra {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .vd-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    padding: 0.5rem 1.5rem;
+    width: 250px;
+  }
+
+  .vd-node-name {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .vd-node-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .vd-wire {
+    width: 1.5px;
+    height: 24px;
+    background: var(--line);
+  }
+
+  /* ── Bus bar ───────────────────────────────────── */
+
+  .vd-bus {
+    height: 2px;
+    background: var(--line);
+    margin: 0;
+  }
+
+  /* ── VLAN grid ─────────────────────────────────── */
+
+  .vd-vlans {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    padding-top: 0;
+  }
+
+  .vd-vlan {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .vd-stub {
+    width: 1.5px;
+    height: 20px;
+    background: var(--line);
+  }
+
+  .vd-vlan-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: var(--radius);
+    border-top: 3px solid;
+    background: var(--bg);
+    padding: 0.65rem 0.75rem 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── VLAN colours ──────────────────────────────── */
+
+  .vd-mgmt   .vd-vlan-inner { border-top-color: #a855f7; }
+  .vd-lab    .vd-vlan-inner { border-top-color: #22c55e; }
+  .vd-trusted .vd-vlan-inner { border-top-color: #3b82f6; }
+  .vd-iot    .vd-vlan-inner { border-top-color: #f59e0b; }
+
+  .vd-mgmt   .vd-vlan-tag { color: #a855f7; }
+  .vd-lab    .vd-vlan-tag { color: #22c55e; }
+  .vd-trusted .vd-vlan-tag { color: #3b82f6; }
+  .vd-iot    .vd-vlan-tag { color: #f59e0b; }
+
+  /* ── Card typography ───────────────────────────── */
+
+  .vd-vlan-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .vd-vlan-name {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .vd-devices {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .vd-devices li {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .vd-devices li::before {
+    content: '· ';
+    color: var(--line);
+  }
+
+  .vd-note {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    border-top: 1px solid var(--border);
+    padding-top: 5px;
+  }
+
+  /* ── Caption ───────────────────────────────────── */
+
+  .vd-caption {
+    display: block;
+    margin: 1rem 0.25rem 0 !important;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ── Responsive ────────────────────────────────── */
+
+  @media (max-width: 600px) {
+    .vd-vlans {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

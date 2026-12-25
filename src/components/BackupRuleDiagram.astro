@@ -1,0 +1,127 @@
+---
+---
+<figure class="bd">
+  <svg viewBox="0 0 680 365" xmlns="http://www.w3.org/2000/svg" class="bd-svg"
+       role="img" aria-label="3-2-1 backup rule diagram: three copies of data, two different media, one copy offsite. Backup copies are a work in progress.">
+
+    <!-- Box 1: Production data -->
+    <rect x="10" y="15" width="215" height="65" rx="8" class="bd-box"/>
+    <text x="23" y="40" class="bd-name">Production data</text>
+    <text x="23" y="57" class="bd-sub">Proxmox · SSD · live</text>
+
+    <!-- Box 2: Local backup (work in progress) -->
+    <rect x="10" y="150" width="215" height="65" rx="8" class="bd-box bd-wip"/>
+    <text x="23" y="175" class="bd-name">Local backup</text>
+    <text x="23" y="192" class="bd-sub">External HDD · same site</text>
+
+    <!-- Box 3: Offsite backup (work in progress) -->
+    <rect x="10" y="285" width="215" height="65" rx="8" class="bd-box bd-wip"/>
+    <text x="23" y="310" class="bd-name">Offsite backup</text>
+    <text x="23" y="327" class="bd-sub">Cloud / remote host</text>
+
+    <!-- Merge1 bracket: tight to boxes, short ticks + vertical + arm -->
+    <line x1="225" y1="47"  x2="248" y2="47"  class="bd-line"/>
+    <line x1="248" y1="47"  x2="248" y2="182" class="bd-line"/>
+    <line x1="225" y1="182" x2="248" y2="182" class="bd-line"/>
+    <line x1="248" y1="114" x2="468" y2="114" class="bd-line"/>
+
+    <!-- Merge2 bracket: arm from merge1 + box3 line as ticks, vertical + arm -->
+    <line x1="225" y1="317" x2="468" y2="317" class="bd-line"/>
+    <line x1="468" y1="114" x2="468" y2="317" class="bd-line"/>
+    <line x1="468" y1="215" x2="481" y2="215" class="bd-line"/>
+
+    <!-- Label: 2 different media -->
+    <text x="262" y="100" class="bd-label">2 different media</text>
+    <text x="262" y="131" class="bd-lsub">SSD + external HDD</text>
+
+    <!-- Label: 1 copy offsite -->
+    <text x="262" y="293" class="bd-label">1 copy offsite</text>
+    <text x="262" y="307" class="bd-lsub">away from the house</text>
+
+    <!-- Label: 3 total copies -->
+    <text x="485" y="206" class="bd-label">3 total copies</text>
+    <text x="485" y="232" class="bd-lsub">original + 2 backups</text>
+  </svg>
+
+  <figcaption class="bd-caption">The 3-2-1 rule: 3 copies of data, on 2 different media, with 1 copy offsite. Dashed = work in progress.</figcaption>
+</figure>
+
+<style>
+  .bd {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    padding: 1.25rem 1rem 1rem;
+    overflow-x: auto;
+  }
+
+  .bd-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 420px;
+  }
+
+  /* Boxes */
+  .bd-box {
+    fill: var(--bg);
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+
+  .bd-wip {
+    stroke-dasharray: 5 4;
+  }
+
+  .bd-name {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--text);
+  }
+
+  .bd-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--muted);
+  }
+
+  .bd-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    fill: var(--muted);
+  }
+
+  /* Dendrogram lines */
+  .bd-line {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Labels */
+  .bd-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--accent);
+  }
+
+  .bd-lsub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--muted);
+  }
+
+  .bd-caption {
+    margin: 0.85rem 0.25rem 0 !important;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+</style>

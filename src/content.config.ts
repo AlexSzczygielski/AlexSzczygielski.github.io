@@ -20,6 +20,7 @@ const projects = defineCollection({
     tags: z.array(z.string()).default([]),
     status: z.enum(['in progress', 'complete', 'archived']).default('in progress'),
     github: z.string().url().optional(),
+    docs: z.string().url().optional(),
     demo: z.string().url().optional(),
     weight: z.number().default(99),
   }),

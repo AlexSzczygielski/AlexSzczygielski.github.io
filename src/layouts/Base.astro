@@ -21,6 +21,7 @@ const nav = [
 ];
 
 const current = Astro.url.pathname;
+const canonical = new URL(current, Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -30,7 +31,17 @@ const current = Astro.url.pathname;
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <meta name="author" content="Alex Szczygielski" />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alex Szczygielski" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@100..800&display=swap" />
   <meta name="theme-color" content="#EFECE3" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0C0C0C" media="(prefers-color-scheme: dark)" />
 </head>
@@ -59,7 +70,7 @@ const current = Astro.url.pathname;
         </ul>
 
         <!-- hamburger (mobile only) -->
-        <button class="nav-hamburger" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <button class="nav-hamburger" id="nav-toggle" aria-label="Toggle menu" aria-controls="nav-menu" aria-expanded="false">
           <span></span>
           <span></span>
           <span></span>
