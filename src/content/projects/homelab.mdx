@@ -165,7 +165,7 @@ FTLCONF_misc_dnsmasq_lines: |-
   address=/ts.casamia-net.top/${DOCKER_VM_TAILSCALE_IP}
 ```
 
-Any `*.casamia-net.top` name resolves to the Docker VM's LAN IP. Any `*.ts.casamia-net.top` name resolves to the same VM's Tailscale IP instead. Same machine, two addresses, two entry points - which subdomain you hit decides whether you're routing over the LAN or over the tailnet.
+Any `*.casamia-net.top` name resolves to the Docker VM's LAN IP. Any `*.ts.casamia-net.top` name resolves to the same VM's Tailscale IP instead. Same machine, two addresses, two entry points - which subdomain you hit decides whether you're routing over the LAN or over the tailnet. And because these are wildcards, adding a new service to Caddy requires zero Pi-hole changes.
 
 **Caddy handles the TLS.** One Caddyfile, one `reverse_proxy` block per service, both domains comma-joined onto the same block since they both land on the same Caddy instance anyway:
 
@@ -180,16 +180,22 @@ proxmox.casamia-net.top, proxmox.ts.casamia-net.top {
 }
 ```
 
-Certs get issued via Cloudflare's DNS-01 challenge - Caddy proves it owns `casamia-net.top` by writing a TXT record through the Cloudflare API instead of serving a file over HTTP, so no inbound connection is needed at all to get a publicly-trusted Let's Encrypt cert. `tls_insecure_skip_verify` shows up wherever the upstream isn't a Docker service Caddy can trust by name - Proxmox being the one thing on the network that isn't containerized, so it's reverse-proxied by raw LAN IP straight to its own self-signed management cert instead of a Docker service name.
+Certs get issued via Cloudflare's DNS-01 challenge - Caddy proves it owns `casamia-net.top` by writing a TXT record through the Cloudflare API instead of serving a file over HTTP, so no inbound connection is needed at all to get a publicly-trusted Let's Encrypt cert. The domain itself is registered at Porkbun, with nameservers delegated to Cloudflare - that's what gives Caddy an API to write to.
+
+`tls_insecure_skip_verify` shows up wherever the upstream speaks HTTPS with its own self-signed cert - Proxmox and Portainer. Portainer is still reached by its Docker service name, but Proxmox isn't containerized, so it's reverse-proxied by raw LAN IP instead. Every other service gets plain HTTP inside the Docker network.
 
 **What actually happens per request** is two separate connections, not one continuous tunnel. Caddy fully terminates whatever arrives at it - decrypts the TLS, reads the HTTP request, matches it to a site block by `Host` header - then opens a *new* connection outward to whichever service that block points to. Which means the two networks never actually touch: a client on the tailnet talks to Caddy over WireGuard, and Caddy separately talks to Proxmox over the LAN. The client never needs a route into `192.168.0.0/24` at all, because it was never really the one making that connection.
+
+Both paths next to each other - getting the cert, which happens in the background, and the request that later relies on it:
+
+<TLSFlow flows={tlsFlows} />
 
 > Quick refresher: `192.168.0.0/16`, `10.0.0.0/8`, and `172.16.0.0/12` are the reserved **private** address ranges (RFC 1918) - they're only routable within a local network and mean nothing on the wider internet (not to be confused with `127.0.0.0/8`, the loopback range - machine-local only, doesn't even leave the device). `100.64.0.0/10` is a separate reserved range (RFC 6598, "Carrier-Grade NAT" space) that Tailscale repurposes for tailnet addresses - still private in the sense that it's not publicly routable either, but Tailscale's mesh VPN gives every device on the tailnet a route to it regardless of physical location. That's the difference that matters here: a `192.168.x.x` address only exists on my home LAN, a `100.x.x.x` address exists anywhere the tailnet reaches.
 
 Easy enough to confirm from the resolver's side:
 
 ```bash
-# from inside the LAN
+# on the LAN, Tailscale off
 ╭─ ~ ────────────────────────────────────────────────────────   00:56:42 ─╮
 ╰─❯ nslookup proxmox.casamia-net.top
 Server:   192.168.0.136
@@ -198,49 +204,33 @@ Address:  192.168.0.136#53
 Name:     proxmox.casamia-net.top
 Address:  192.168.0.136
 
-# from outside the LAN, Tailscale connected
-╭─ ~ ────────────────────────────────────────────────────────   00:56:42 ─╮
+# Tailscale connected
+╭─ ~ ────────────────────────────────────────────────────────   20:41:44 ─╮
 ╰─❯ nslookup proxmox.casamia-net.top
-Server:   192.168.0.136
-Address:  192.168.0.136#53
+Server:   100.100.100.100
+Address:  100.100.100.100#53
 
 Name:     proxmox.casamia-net.top
-Address:  192.168.0.136          # resolves fine, unreachable - private LAN address
+Address:  192.168.0.136          # resolves fine, but only reachable on the LAN
 
-╭─ ~ ────────────────────────────────────────────────────────   00:56:42 ─╮
+╭─ ~ ────────────────────────────────────────────────────────   20:52:20 ─╮
 ╰─❯ nslookup proxmox.ts.casamia-net.top
-Server:   192.168.0.136
-Address:  192.168.0.136#53
+Server:   100.100.100.100
+Address:  100.100.100.100#53
 
 Name:     proxmox.ts.casamia-net.top
-Address:  100.*.*.*              # Tailscale IP - reachable from anywhere
+Address:  100.x.x.x              # Tailscale IP - reachable from anywhere
 ```
+
+With Tailscale connected, the server answering is no longer Pi-hole directly but Tailscale's own resolver at `100.100.100.100`. **Split DNS** hands anything under `casamia-net.top` over to Pi-hole, everything else goes out to a regular public resolver.
 
 The plain domain isn't broken away from home - it's resolving exactly as configured, to an address that's simply out of reach outside the LAN. That's the whole reason the `.ts.` variant exists as a separate path rather than a fallback.
-
-```bash
-╭─ ~ ────────────────────────────────────────────────────────   00:56:42 ─╮
-╰─❯ nslookup proxmox.casamia-net.top
-Server:		100.100.100.100
-Address:	100.100.100.100#53
-
-Name:	proxmox.casamia-net.top
-Address: 192.168.0.136
-```
 
 {/* TODO: "Network services" section, heading hidden until it has content */}
 
 ## Constraints that shaped the design
 
 <ConstraintCards constraints={constraints} />
-
-## Real TLS with no open ports
-
-Every service gets a **publicly-trusted Let's Encrypt certificate** with zero inbound connections needed. The trick is the **DNS-01 challenge** — Caddy proves domain ownership by writing a TXT record via Cloudflare's API rather than serving a file over HTTP. No open port, no public-facing server.
-
-Domain `casamia-net.top` is registered at Porkbun, nameservers delegated to Cloudflare. Each service gets two URLs — `<service>.casamia-net.top` for LAN, `<service>.ts.casamia-net.top` for Tailscale — with Pi-hole wildcards resolving each to the right IP. Adding a new service to Caddy requires zero Pi-hole changes.
-
-<TLSFlow flows={tlsFlows} />
 
 ## Services
 

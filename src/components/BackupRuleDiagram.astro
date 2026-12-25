@@ -2,20 +2,20 @@
 ---
 <figure class="bd">
   <svg viewBox="0 0 680 365" xmlns="http://www.w3.org/2000/svg" class="bd-svg"
-       role="img" aria-label="3-2-1 backup rule diagram: three copies of data, two different media, one copy offsite">
+       role="img" aria-label="3-2-1 backup rule diagram: three copies of data, two different media, one copy offsite. Backup copies are a work in progress.">
 
     <!-- Box 1: Production data -->
     <rect x="10" y="15" width="215" height="65" rx="8" class="bd-box"/>
     <text x="23" y="40" class="bd-name">Production data</text>
     <text x="23" y="57" class="bd-sub">Proxmox · SSD · live</text>
 
-    <!-- Box 2: Local backup -->
-    <rect x="10" y="150" width="215" height="65" rx="8" class="bd-box"/>
+    <!-- Box 2: Local backup (work in progress) -->
+    <rect x="10" y="150" width="215" height="65" rx="8" class="bd-box bd-wip"/>
     <text x="23" y="175" class="bd-name">Local backup</text>
     <text x="23" y="192" class="bd-sub">External HDD · same site</text>
 
-    <!-- Box 3: Offsite backup (planned) -->
-    <rect x="10" y="285" width="215" height="65" rx="8" class="bd-box bd-planned"/>
+    <!-- Box 3: Offsite backup (work in progress) -->
+    <rect x="10" y="285" width="215" height="65" rx="8" class="bd-box bd-wip"/>
     <text x="23" y="310" class="bd-name">Offsite backup</text>
     <text x="23" y="327" class="bd-sub">Cloud / remote host</text>
 
@@ -43,7 +43,7 @@
     <text x="485" y="232" class="bd-lsub">original + 2 backups</text>
   </svg>
 
-  <figcaption class="bd-caption">The 3-2-1 rule: 3 copies of data, on 2 different media, with 1 copy offsite.</figcaption>
+  <figcaption class="bd-caption">The 3-2-1 rule: 3 copies of data, on 2 different media, with 1 copy offsite. Dashed = work in progress.</figcaption>
 </figure>
 
 <style>
@@ -70,7 +70,7 @@
     stroke-width: 1.5;
   }
 
-  .bd-planned {
+  .bd-wip {
     stroke-dasharray: 5 4;
   }
 
